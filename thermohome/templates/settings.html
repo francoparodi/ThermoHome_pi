@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Settings{% endblock %}
+
+{% macro field(f) %}
+<div class="mb-3">
+  {{ f.label(class="form-label") }}
+  {{ f(class=("form-select" if f.type == "SelectField" else "form-control") ~ (" is-invalid" if f.errors else ""), **kwargs) }}
+  {% for error in f.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="row">
+  <form method="post" class="col-md-6" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.temperature_unit) }}
+    {{ field(form.read_interval_seconds, min=5, max=3600) }}
+    {{ field(form.min_delta_celsius, step=0.1) }}
+    {{ field(form.hysteresis_celsius, step=0.1) }}
+    {{ field(form.temperature_offset, step=0.1) }}
+    {{ field(form.humidity_offset, step=1) }}
+    {{ form.submit(class="btn btn-primary") }}
+    <a class="btn btn-link" href="{{ url_for('views.index') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

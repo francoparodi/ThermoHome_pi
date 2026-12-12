@@ -1,0 +1,111 @@
+:root {
+  --main-color: deepskyblue;
+  --controls-color: #375a7f;
+  --icon-filter: invert(50%) sepia(99%) saturate(1536%) hue-rotate(161deg) brightness(103%) contrast(108%);
+  --flame-on-filter: invert(12%) sepia(92%) saturate(6483%) hue-rotate(1deg) brightness(101%) contrast(114%);
+}
+
+main,
+.navbar .container {
+  max-width: 900px;
+}
+
+.navbar {
+  border-bottom: 1px solid var(--main-color);
+}
+
+.logo {
+  height: 40px;
+  filter: var(--icon-filter);
+}
+
+.clock,
+.simulated,
+.value,
+.unit,
+.day-label {
+  color: var(--main-color);
+}
+
+.simulated {
+  font-size: 0.75rem;
+}
+
+.icon {
+  height: 18px;
+  filter: var(--icon-filter);
+}
+
+.value {
+  font-size: 1.75rem;
+}
+
+.unit {
+  font-size: 0.875rem;
+}
+
+.flame {
+  height: 36px;
+  filter: var(--icon-filter);
+}
+
+.flame.on {
+  filter: var(--flame-on-filter);
+  animation: blink 1s linear infinite;
+}
+
+.blink {
+  animation: blink 1s linear infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blink,
+  .flame.on {
+    animation: none;
+  }
+}
+
+.target {
+  background: var(--controls-color);
+  color: white;
+  text-align: center;
+  padding: 0;
+}
+
+.day-label {
+  font-family: monospace;
+  font-weight: bold;
+  margin: 0.5rem 0;
+}
+
+.time-slider {
+  height: 400px;
+  margin: 0 auto;
+}
+
+.noUi-target {
+  background: none;
+}
+
+.noUi-connect {
+  background: var(--main-color);
+}
+
+.noUi-handle {
+  background: var(--controls-color);
+  box-shadow: none;
+}
+
+.noUi-tooltip {
+  background: var(--controls-color);
+  border: 0;
+  color: white;
+  font-size: 0.75rem;
+  padding: 0 0.25rem;
+}

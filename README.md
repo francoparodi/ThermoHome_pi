@@ -1,7 +1,7 @@
 # ThermoHome Pi
 
 [![CI](https://github.com/francoparodi/ThermoHome_pi/actions/workflows/ci.yml/badge.svg)](https://github.com/francoparodi/ThermoHome_pi/actions/workflows/ci.yml)
-[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
+[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 A home thermostat with weekly scheduling, running on a
@@ -71,7 +71,7 @@ The Fritzing source is in [`docs/ThermoHome_pi.fzz`](docs/ThermoHome_pi.fzz).
 
 ## Getting started
 
-Requires Python 3.10 or later.
+Requires Python 3.11 or later.
 
 ```sh
 git clone https://github.com/francoparodi/ThermoHome_pi.git

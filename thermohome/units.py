@@ -5,7 +5,7 @@ from __future__ import annotations
 import enum
 
 
-class TemperatureUnit(str, enum.Enum):
+class TemperatureUnit(enum.StrEnum):
     CELSIUS = "C"
     FAHRENHEIT = "F"
 

@@ -9,7 +9,7 @@ description = "Raspberry Pi home thermostat with weekly scheduling and a live we
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "Franco Parodi" }]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "Flask>=3.0",
     "Flask-SocketIO>=5.3",
@@ -34,7 +34,7 @@ thermohome = ["templates/*.html", "static/**/*"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "N", "UP", "B", "A", "C4", "SIM", "ARG", "RUF"]

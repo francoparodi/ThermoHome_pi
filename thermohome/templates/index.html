@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="row text-center readings mb-4" aria-label="Current readings">
+  <div class="col">
+    <img src="{{ url_for('static', filename='img/flame.svg') }}" id="flame" class="flame" alt="Boiler">
+    <span id="heating-label" class="visually-hidden">Boiler off</span>
+  </div>
+  <div class="col">
+    <img src="{{ url_for('static', filename='img/temperature.svg') }}" class="icon" alt="Temperature">
+    <span id="temperature" class="value">--</span>
+    <span class="unit">{{ unit.symbol }}</span>
+  </div>
+  <div class="col">
+    <img src="{{ url_for('static', filename='img/humidity.svg') }}" class="icon" alt="Humidity">
+    <span id="humidity" class="value">--</span>
+    <span class="unit">%</span>
+  </div>
+</section>
+
+<form method="post" action="{{ url_for('views.save_schedule') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-1 week">
+    {% for day in week %}
+    <div class="col text-center day">
+      <label for="target-{{ day.weekday }}" class="visually-hidden">Target temperature for {{ day.label }}</label>
+      <input type="number" class="form-control target" id="target-{{ day.weekday }}" name="target-{{ day.weekday }}"
+             value="{{ to_display(day.target_celsius, unit) }}" step="0.5" required>
+      <p class="day-label">{{ day.label }}</p>
+      <input type="hidden" id="slots-{{ day.weekday }}" name="slots-{{ day.weekday }}"
+             value="{% for slot in day.slots %}{{ slot.start }},{{ slot.end }}{{ ',' if not loop.last }}{% endfor %}">
+      <div class="time-slider" data-input="slots-{{ day.weekday }}" aria-label="Heating windows for {{ day.label }}"></div>
+    </div>
+    {% endfor %}
+  </div>
+  <button type="submit" class="btn btn-primary mt-4">Save schedule</button>
+</form>
+{% endblock %}

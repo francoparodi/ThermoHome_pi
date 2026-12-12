@@ -1,60 +1,122 @@
 # ThermoHome Pi
-Simple flask webapp Thermostat running on [Raspberry Pi](https://www.raspberrypi.org/) 
 
-Home thermostat with weekly scheduling.
+[![CI](https://github.com/francoparodi/ThermoHome_pi/actions/workflows/ci.yml/badge.svg)](https://github.com/francoparodi/ThermoHome_pi/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+A home thermostat with weekly scheduling, running on a
+[Raspberry Pi](https://www.raspberrypi.com/). A DHT22 sensor measures
+temperature and humidity, a relay switches the boiler, and a web dashboard
+shows live readings and lets you edit the schedule from any device on the
+network.
 
 ![Home](docs/ThermoHome_pi_home.png)
 
-Get sensor values (temperature and humidity) every "n" seconds (due to Settings section).
+## Features
 
-![Settings](docs/ThermoHome_pi_settings.png)
+- Weekly schedule: a target temperature and three heating windows per day,
+  edited with vertical sliders in half-hour steps.
+- Live temperature, humidity and boiler state pushed over Socket.IO.
+- Configurable read interval, notification threshold, hysteresis and sensor
+  calibration offsets; Celsius or Fahrenheit display.
+- Runs without hardware: when the sensor driver is missing a simulated sensor
+  and an in-memory GPIO stub are used automatically.
 
 ![Demo](docs/ThermoHome_pi_demo.gif)
 
-Values are sending (websocket) to client according to delta value from
-previous one (minimum delta value to trigger is specified in Setting section).
+## Architecture
 
-## Getting Started
-
-### Prerequisites
-DHT22 hardware and Relay (Songle SRD-05DC-SL-C) connected to Raspberry Pi or, if not, a "demo mode" starts automatically.
-
-![Schema](docs/ThermoHome_pi_schema.png)
-
-### Installing
-
-From project root create virtual environment, activate it and install requirements:
-
-```sh
-~/ThermoHome_pi$ python3 -m venv venv
-~/ThermoHome_pi$ source venv/bin/activate
-~/ThermoHome_pi$ pip install -r requirements.txt
-~/ThermoHome_pi$ python3 init-db.py
+```
+                      ┌──────────── thermohome ─────────────┐
+ DHT22 ─► hardware.Sensor ─►                                │
+                      │   thermostat.Thermostat.step() ─► hardware.Relay ─► boiler
+ SQLite ◄─► models ──►│        ▲ uses schedule.should_heat()│
+                      │        │                            │
+                      │   events.ControlLoop (background)   │
+                      │        │ state changed              │
+                      │        ▼                            │
+ browser ◄── Socket.IO ── events.STATE_EVENT                │
+ browser ── HTTP ──► views (schedule, settings) ────────────┘
 ```
 
-## Running
+| Module          | Responsibility                                                      |
+| --------------- | ------------------------------------------------------------------- |
+| `schedule.py`   | Pure domain logic: time slots, day schedules, heating decision.     |
+| `thermostat.py` | One control cycle: read, decide, switch the relay, decide whether to notify. |
+| `hardware.py`   | DHT22 driver, simulated sensor and active-low relay.                |
+| `models.py`     | SQLAlchemy models for settings and schedule, mapped to domain objects. |
+| `events.py`     | Background control loop and Socket.IO events.                       |
+| `views.py`, `forms.py` | Dashboard, schedule editor and settings.                     |
+| `units.py`      | Celsius/Fahrenheit conversion (data is always stored in Celsius).   |
 
-__as app__
+### Heating logic
+
+The boiler is on only inside one of the day's time slots and while the
+temperature is below the target. Once on, it stays on until the temperature
+exceeds the target by the configured hysteresis, which avoids switching the
+relay on and off around the target.
+
+## Hardware
+
+| Component                     | Raspberry Pi                         |
+| ----------------------------- | ------------------------------------ |
+| DHT22 data                    | GPIO 4 (physical pin 7)              |
+| DHT22 VCC / GND               | 3V3 / GND                            |
+| Relay (Songle SRD-05VDC) IN   | GPIO 17 (physical pin 11)            |
+| Relay VCC / GND               | 5 V / GND                            |
+
+![Wiring diagram](docs/ThermoHome_pi_schema.png)
+
+The Fritzing source is in [`docs/ThermoHome_pi.fzz`](docs/ThermoHome_pi.fzz).
+
+## Getting started
+
+Requires Python 3.10 or later.
 
 ```sh
-export FLASK_APP=flaskr
-flask run
+git clone https://github.com/francoparodi/ThermoHome_pi.git
+cd ThermoHome_pi
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[pi]"      # on the Raspberry Pi
+# pip install -e ".[dev]"   # on a development machine (simulated sensor)
+python wsgi.py              # http://raspberrypi.local:5000
 ```
 
-__as wsgi server__
+The database and its default settings and schedule are created on first run.
+
+### Production
+
+Use a single worker: the relay and the control loop must be owned by one
+process.
 
 ```sh
-gunicorn --worker-class eventlet -w 1 -b localhost:8080 wsgi
+SECRET_KEY=change-me gunicorn -k gthread --threads 50 -w 1 -b 0.0.0.0:8080 wsgi:app
 ```
 
-## Deployment
+### Configuration
 
-As seen above, as any wsgi app.
+| Variable          | Default                   | Description                                  |
+| ----------------- | ------------------------- | -------------------------------------------- |
+| `SECRET_KEY`      | random                    | Flask secret key.                            |
+| `DATABASE_URL`    | `sqlite:///thermohome.db` | SQLAlchemy URL (relative to `instance/`).    |
+| `SENSOR_PIN`      | `D4`                      | `board` pin name of the DHT22 data line.     |
+| `RELAY_PIN`       | `17`                      | BCM number of the relay input.               |
+| `SIMULATE_SENSOR` | `0`                       | Set to `1` to force simulated readings.      |
 
-## Authors 
+Thermostat settings (units, intervals, offsets) are edited from the
+**Settings** page:
 
-Franco Parodi <franco.parodi@aol.com>
+![Settings](docs/ThermoHome_pi_settings.png)
+
+## Development
+
+```sh
+pip install -e ".[dev]"
+pre-commit install
+pytest --cov
+```
 
 ## License
 
-This project is licensed under the MIT License.
+Released under the [MIT License](LICENSE).
